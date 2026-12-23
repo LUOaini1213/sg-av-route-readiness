@@ -1,6 +1,7 @@
 """Geocode the stop anchors in config/routes.yaml with OneMap (Singapore Land Authority).
 
-Uses OneMap's public search endpoint, which needs no token. Every query must return a
+Uses OneMap's search endpoint without a token, as it allowed when the committed file was
+made; on 2026-12-23 it answered 401, and the script now stops there. Every query must return a
 result whose name or address contains the query's block number (or name); otherwise the
 script stops, so a wrong match cannot slip in silently. Results are cached in
 `data/derived/anchors.csv` and committed.
@@ -12,6 +13,7 @@ from __future__ import annotations
 import csv
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -27,6 +29,11 @@ def search(q: str) -> list[dict]:
             req = urllib.request.Request(u, headers={"User-Agent": "sg-av-route-readiness"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.load(r).get("results", [])
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                raise SystemExit("OneMap refused the search without a token (HTTP 401); "
+                                 "data/derived/anchors.csv is unchanged") from e
+            time.sleep(2 + 2 * attempt)
         except Exception:  # rate limited: OneMap returns an empty body
             time.sleep(2 + 2 * attempt)
     raise RuntimeError(f"OneMap search failed for {q!r}")
@@ -48,16 +55,16 @@ def pick(q: str, results: list[dict]) -> dict:
     raise RuntimeError(f"no result for {q!r} matches the block/name: {[r['SEARCHVAL'] for r in results[:5]]}")
 
 
-def main():
-    cfg = routes_config()
-    queries = []
-    for r in cfg["routes"]:
-        for s in r.get("stops", []):
-            queries += s["anchors"]
+def anchor_queries(cfg: dict) -> list[str]:
+    """Every OneMap query the config needs. Shape points have coordinates, not anchors."""
+    queries = [q for r in cfg["routes"] for s in r.get("stops", []) if not s.get("shape_point") for q in s["anchors"]]
     queries += [e["anchor"] for e in cfg.get("documented_events", [])]
-    queries = sorted(set(queries))
+    return sorted(set(queries))
+
+
+def main():
     rows = []
-    for q in queries:
+    for q in anchor_queries(routes_config()):
         hit = pick(q, search(q))
         rows.append([q, hit["SEARCHVAL"], hit["BLK_NO"], hit["ROAD_NAME"], hit["POSTAL"], hit["LATITUDE"], hit["LONGITUDE"]])
         print(q, "->", hit["SEARCHVAL"], hit["POSTAL"])

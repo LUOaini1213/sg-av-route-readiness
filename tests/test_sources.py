@@ -1,4 +1,5 @@
 """Geocode matching, Annex A tracing/georeferencing, and route reconstruction on synthetic data."""
+import csv
 import math
 
 import networkx as nx
@@ -6,7 +7,7 @@ import numpy as np
 import pytest
 
 from avready import geocode, network, trace
-from avready.common import to_latlon
+from avready.common import DATA, routes_config, to_latlon
 
 
 def r(searchval, blk, road, building="NIL"):
@@ -25,6 +26,12 @@ def test_geocode_pick_prefers_exact_name():
     assert geocode.pick("ONE PUNGGOL", res)["SEARCHVAL"] == "ONE PUNGGOL"
     res = [r("SAM KEE LRT STATION (PW1)", "10", "SENTUL CRESCENT")]
     assert geocode.pick("SAM KEE LRT STATION", res)["SEARCHVAL"].startswith("SAM KEE")
+
+
+def test_geocode_queries_match_the_committed_anchors():
+    # The config also holds shape points, which have no anchors and must be skipped.
+    with open(DATA / "derived" / "anchors.csv", encoding="utf-8") as f:
+        assert geocode.anchor_queries(routes_config()) == [row["query"] for row in csv.DictReader(f)]
 
 
 def test_route_pixels_drops_marker_discs_keeps_lines():

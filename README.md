@@ -62,8 +62,9 @@ town where similar shuttles may follow, so nothing in Tengah is assessed.
    0.13 on BUS-400. This rests on 67 snapshots from five weekdays and should be read as
    indicative.
 7. **Incident history is thin.** Singapore publishes no historical geolocated crash data,
-   and the DataMall incident feed is live only. The two polls archived so far (one of
-   them empty) have nothing in the study areas. The one documented shuttle incident
+   and the DataMall incident feed is live only. The two polls used here (both from 15 Oct
+   2026, one of them empty) have nothing in the study areas; later polls on the
+   `data-collect` branch are not included. The one documented shuttle incident
    (17 Jan 2026, during mapping, no passengers) was on a service road off Edgedale
    Plains that was not part of the route. Its location is 56 m from the Route 1 and
    Route 2 paths. The register's mitigation for service roads is a geofence.
@@ -162,7 +163,7 @@ pip install -r requirements.txt
 pip install --no-deps -e .                  # makes `avready` importable (or set PYTHONPATH=src)
 python -m avready.build                     # committed inputs -> outputs/, docs/, results/
 python tools/check_rebuild.py               # rebuilt outputs must match the committed ones
-python -m pytest -q                         # 53 tests
+python -m pytest -q                         # 54 tests
 python tools/mutation_check.py              # 29 deliberate bugs; each must make the suite fail
 ```
 
@@ -182,6 +183,9 @@ python -m avready.speedbands --links speedband_links.csv.gz SNAPSHOT_DIR [...]  
 python -m avready.incidents                                 # data-collect incident polls
 python -m avready.build
 ```
+
+On 23 Dec 2026 OneMap's search answered 401 (unauthorised) without a token, so the
+`geocode` step stops there; the build uses the committed `data/derived/anchors.csv`.
 
 The speed-band link geometry (`speedband_links.csv.gz`) and the snapshots from 15 Oct
 2026 on are on the `data-collect` branch of

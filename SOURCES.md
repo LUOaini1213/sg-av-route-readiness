@@ -17,7 +17,7 @@ pages do not give, and are marked as such wherever they are used.
 | `datamall-busroutes` | LTA DataMall BusRoutes, BusStops, BusServices (snapshot of 2026-09-26, taken by the sg-bus-network-monitor project) | Stop sequence and stop positions of services 400 and 191; bus stops near the shuttle routes |
 | `datamall-geo` | LTA DataMall *Geospatial Whole Island*: SchoolZone, SilverZone, TrafficLight, RoadCrossing, RoadHump (retrieved 2026-10-15) | School and Silver Zones, traffic lights, road crossings, road humps |
 | `datamall-speedbands` | LTA DataMall Traffic Speed Bands v4 snapshots (2026-09-26 to 2026-10-03 from a laptop collector, a private archive that is not published; and 2026-10-15 from the public `data-collect` branch of LUOaini1213/sg-bus-network-monitor, which also holds the link geometry, `data/raw/speedbands/links/speedband_links.csv.gz`) | Speed variability in operating hours |
-| `datamall-incidents` | LTA DataMall Traffic Incidents polls on the `data-collect` branch above | Incidents near the routes (two polls so far; see README) |
+| `datamall-incidents` | LTA DataMall Traffic Incidents polls on the `data-collect` branch above | Incidents near the routes (two polls of 2026-10-15; see README) |
 | `onemap` | Singapore Land Authority OneMap search API | Coordinates of the HDB blocks and buildings named as stops |
 
 DataMall data is used under the Singapore Open Data Licence v1.0. Clipped subsets are
